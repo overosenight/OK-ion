@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OKion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef5f8;--ink:#0b1c2a;--mute:#4a6070;--card:#ffffff;--line:#c5d6df;--accent:#0a7ea4;--onaccent:#ffffff;--warn:#d63a3a;
+  --t0:#5f7487;--t1:#1f9d5c;--t2:#1c6fd6;--t3:#8a3fe0;--t4:#b5810a;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#06121f;--ink:#e6f1f7;--mute:#8aa3b5;--card:#0d2236;--line:#1c3a52;--accent:#3cc6e8;--onaccent:#04202e;--warn:#ff6b6b;
+    --t0:#8aa0b8;--t1:#5fd08a;--t2:#5aa9ff;--t3:#b98cff;--t4:#ffc94a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#06121f;--ink:#e6f1f7;--mute:#8aa3b5;--card:#0d2236;--line:#1c3a52;--accent:#3cc6e8;--onaccent:#04202e;--warn:#ff6b6b;
+  --t0:#8aa0b8;--t1:#5fd08a;--t2:#5aa9ff;--t3:#b98cff;--t4:#ffc94a;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;line-height:1.45}
+main{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:3.4rem;font-weight:800;letter-spacing:-.04em;margin:18px 0 6px;line-height:1}
+h2{font-size:1.65rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:22px 0 16px}
+p{margin:0 0 14px}
+.sub{color:var(--mute);font-size:1.05rem;max-width:34ch}
+.legend{list-style:none;padding:0;margin:20px 0 26px;display:grid;gap:8px}
+.legend li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.legend b{margin-left:auto;color:var(--mute);font-weight:500}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 20px;background:var(--accent);color:var(--onaccent);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-size:.95rem}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);display:block}
+.dots i.now{border-color:var(--accent)}
+.dots i.miss{background:var(--line)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:14px}
+.bar div{height:100%;width:100%;background:var(--accent);transition:width .1s linear}
+.bar.warn div{background:var(--warn)}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;font-size:16px;padding:13px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.fb{min-height:3.2em;margin:14px 0 6px}
+.badge{display:inline-block;font-weight:800;padding:3px 10px;border-radius:999px;color:var(--bg);margin-right:8px}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.bar div{transition:none}}
+.score{font-size:4rem;font-weight:800;letter-spacing:-.04em;line-height:1;margin:8px 0 4px}
+.chips{display:grid;gap:8px;margin:18px 0}
+.chip{background:var(--card);border:1px solid var(--line);border-left-width:6px;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px}
+.chip span:last-child{color:var(--mute)}
+pre{font:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;margin:0 0 12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.hd{max-width:520px;margin:0 auto;padding:12px 18px 0;display:flex;justify-content:flex-end}
+.sm{padding:6px 12px;font-size:.9rem}
+.dive{position:relative;height:230px;margin:18px 0 0;border-radius:14px;overflow:hidden;background:linear-gradient(#8fdcf2 0%,#1fa3d1 18%,#0b5f8f 38%,#082f55 62%,#030b1a 100%);background-size:100% 500%;background-position:0 0;transition:box-shadow .3s}
+.diver{position:absolute;left:50%;top:100px;font-size:46px;line-height:1;margin-left:-23px;will-change:transform}
+.depth{position:absolute;left:14px;bottom:10px;color:#fff;font-size:1.6rem;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.depth b{font-weight:800}
+.bub{position:absolute;bottom:-12px;width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);animation:rise 1.6s linear infinite}
+@keyframes rise{to{transform:translateY(-230px);opacity:0}}
+.mk{position:absolute;left:0;right:0;top:123px;border-top:1px dashed currentColor;opacity:.55;will-change:transform}
+.mk span{position:absolute;right:12px;top:4px;font-size:.8rem;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.mk.hit{opacity:1;border-top-style:solid}
+.ans{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;width:max-content;max-width:min(280px,80vw);font-size:1rem;line-height:1.25;font-weight:700;text-align:center;color:#fff;background:rgba(3,11,26,.78);border:2px solid #fff;border-radius:12px;padding:4px 12px}
+.ans:empty{display:none}
+.swayin{animation:fadein .5s ease-out both,sway 1.5s linear 2;will-change:transform,opacity}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes sway{0%{transform:translateX(0);animation-timing-function:cubic-bezier(.39,.575,.565,1)}25%{transform:translateX(-12px);animation-timing-function:cubic-bezier(.47,0,.745,.715)}50%{transform:translateX(0);animation-timing-function:cubic-bezier(.39,.575,.565,1)}75%{transform:translateX(12px);animation-timing-function:cubic-bezier(.47,0,.745,.715)}100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.bub{animation:none;display:none}.swayin{animation:none}}
+</style>
+</head>
+<body>
+<header class="hd"><button class="ghost sm" id="mute">Sound on</button></header>
+<main id="app"></main>
+<script>
+var TIERS=[
+ {n:"Common",pts:1,sq:"\u2B1C"},
+ {n:"Uncommon",pts:2,sq:"\uD83D\uDFE9"},
+ {n:"Rare",pts:4,sq:"\uD83D\uDFE6"},
+ {n:"Epic",pts:8,sq:"\uD83D\uDFEA"},
+ {n:"Legendary",pts:16,sq:"\uD83D\uDFE8"}
+];
+/* Each question: tiers in order Common, Uncommon, Rare, Epic, Legendary.
+   An entry is a string, or [display, alias, alias...]. */
+var Q=[
+ {p:"Name a member of the OK group chat.",a:[
+  ["Advin","Amar","Kacper"],
+  ["Platon","Alex","David"],
+  ["Judd","Panel"],
+  ["Andrew","Tymo","Harun"],
+  ["Gerard"]]},
+ {p:"Name a game David crashed out on.",a:[
+  [],
+  ["Minecraft"],
+  ["Fortnite",["Ragdoll Soccer","ragdollsoccer"]],
+  [["Gmod","garrys mod"],["R6","r6 siege","six siege","six seige","rainbow six","rainbow six siege","rainbow six seige","rainbow 6 siege","rainbow 6","siege","seige"]],
+  [["How to Fish","how to fish game"]]]},
+ {p:"Name a Horizon SMP member.",a:[
+  ["Advin","Kacper","Alex","Platon"],
+  ["David","Amar","Adriel"],
+  ["Judd","Scott","Pavel","Harun"],
+  ["Andrew","Gerard","Dillon","Jake"],
+  ["Nathan"]]},
+ {p:"Name a nickname or username of an OK member. Old usernames count.",a:[
+  ["Void","Niceoen"],
+  ["Zen","Overosenight","Apex","TK","Paw1ak"],
+  ["Rule101","Mangysumo","Cyrusairflow"],
+  ["Matik","Tymek","Iu1z","R90","Pure","3dmodelstyles","BLNKgames","Harweens","APD","Gasnica","Czajnik","Bestefarmer","Roses4u2","Lite","Molik","Larpo","Lilbronows","Oldz","Dragonwarior"],
+  ["Copperchestplate","Andosniper"]]},
+ {p:"Name an AI image from the OK group chat.",a:[
+  ["Nice Oen"],
+  ["Pushups on the road"],
+  ["Kacper did you get a haircut","Alex Tayto bag","David and Tymo yupbro"],
+  ["Yup Wojciech","Varvari you\u2019re on mute","Pirate token","David Godzilla","Alex school photo"],
+  ["A secret Elijus","Radio"]]}
+];
+var TIME=25000, TRIES=3;
+
+function norm(s){return String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
+function lev(a,b){
+  var m=a.length,n=b.length,p=[],i,j;
+  for(j=0;j<=n;j++)p[j]=j;
+  for(i=1;i<=m;i++){
+    var prev=p[0];p[0]=i;
+    for(j=1;j<=n;j++){
+      var tmp=p[j];
+      p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));
+      prev=tmp;
+    }
+  }
+  return p[n];
+}
+var INDEX=Q.map(function(q){
+  var items=[];
+  q.a.forEach(function(list,t){
+    list.forEach(function(e){
+      var disp=Array.isArray(e)?e[0]:e;
+      var keys=(Array.isArray(e)?e:[e]).map(norm);
+      items.push({d:disp,t:t,keys:keys});
+    });
+  });
+  return items;
+});
+function find(qi,input){
+  var ns=norm(input);
+  if(!ns)return null;
+  var best=null;
+  INDEX[qi].forEach(function(it){
+    it.keys.forEach(function(k){
+      var d=ns===k?0:(k.length>=4&&ns.indexOf(k)>-1?0.5:lev(ns,k));
+      var allowed=k.length<=3?0:k.length<=5?1:k.length<=9?2:Math.floor(k.length*0.3);
+      if(d<=allowed&&(!best||d<best.d||(d===best.d&&k.length>best.l)))best={it:it,d:d,l:k.length};
+    });
+  });
+  return best?best.it:null;
+}
+
+var app=document.getElementById("app");
+var AC=null,muted=false;
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}
+  return AC;
+}
+function tone(f,t0,dur,type,vol,f2){
+  var c=ac();if(!c||muted)return;
+  var n=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.type=type||"sine";
+  o.frequency.setValueAtTime(f,n+t0);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+t0+dur);
+  g.gain.setValueAtTime(0.0001,n+t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.15,n+t0+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,n+t0+dur);
+  o.connect(g);g.connect(c.destination);
+  o.start(n+t0);o.stop(n+t0+dur+0.05);
+}
+function whoosh(d){
+  var c=ac();if(!c||muted)return;
+  var n=c.currentTime,buf=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),a=buf.getChannelData(0);
+  for(var i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  var s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=buf;f.type="lowpass";
+  f.frequency.setValueAtTime(1800,n);f.frequency.exponentialRampToValueAtTime(150,n+d);
+  g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(0.14,n+0.15);g.gain.exponentialRampToValueAtTime(0.0001,n+d);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start(n);
+}
+var sfx={
+  start:function(){tone(330,0,.12,"sine",.12);tone(494,.1,.2,"sine",.12)},
+  wrong:function(){tone(220,0,.18,"square",.06,150)},
+  tick:function(){tone(880,0,.05,"triangle",.07)},
+  ping:function(q){tone(600+q*140,0,.1,"sine",.08)},
+  bubbles:function(){for(var i=0;i<5;i++)tone(350+Math.random()*500,i*.12+Math.random()*.05,.09,"sine",.07,700+Math.random()*500)},
+  miss:function(){tone(300,0,.55,"sawtooth",.06,90)},
+  dive:function(t,ms){
+    whoosh(ms/1000);
+    for(var i=0;i<3+t*2;i++)tone(500+Math.random()*700,Math.random()*ms/1000,.07,"sine",.05,900+Math.random()*600);
+  },
+  reveal:function(t){
+    var sc=[0,2,4,7,9,12,14,16,19],n=3+t;
+    for(var i=0;i<n;i++)tone(392*Math.pow(2,sc[i]/12),i*.09,.28,"triangle",.13);
+    if(t===4){tone(523,n*.09,1.1,"sine",.1);tone(659,n*.09,1.1,"sine",.08);tone(784,n*.09,1.1,"sine",.08)}
+  }
+};
+document.getElementById("mute").onclick=function(){muted=!muted;this.textContent=muted?"Sound off":"Sound on"};
+var S,timer;
+function tc(t){return "var(--t"+t+")"}
+
+function intro(){
+  clearInterval(timer);
+  var lg=TIERS.map(function(t,i){
+    return '<li><span class="dot" style="background:'+tc(i)+'"></span>'+t.n+'<b>+'+t.pts+'</b></li>';
+  }).join("");
+  app.innerHTML='<h1>OKion</h1><p class="sub">Five questions, 25 seconds each. Give an answer from the OK world. The rarer the answer, the more it scores.</p><ul class="legend">'+lg+'</ul><p class="sub">You get 3 seconds to read each question before the clock starts, and 3 tries per question. If your answer is close to one on the list, you’ll be asked to confirm it.</p><button id="go">Start the dive</button>';
+  document.getElementById("go").onclick=function(){
+    ac();sfx.start();
+    S={i:0,score:0,res:[],tries:TRIES,locked:false};
+    question();
+  };
+}
+
+function question(){
+  clearInterval(timer);
+  S.tries=TRIES;S.locked=false;S.ls=0;S.pending=false;
+  var dots="";
+  for(var k=0;k<Q.length;k++){
+    var r=S.res[k];
+    dots+='<i class="'+(k===S.i?"now":r===-1?"miss":"")+'"'+(r>=0?' style="background:'+tc(r)+';border-color:'+tc(r)+'"':"")+'></i>';
+  }
+  app.innerHTML='<div class="top"><span>Question '+(S.i+1)+' of '+Q.length+'</span><span class="dots">'+dots+'</span><span id="sec">25s</span></div>'
+   +'<div class="bar" id="bar"><div id="fill"></div></div>'
+   +'<h2 id="prompt"></h2>'
+   +'<div class="row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer" placeholder="Type an answer"><button id="sub">Lock in</button></div>'
+   +'<p class="fb" id="fb" aria-live="polite"></p><div id="nx"></div>';
+  var pr=document.getElementById("prompt");
+  pr.textContent=Q[S.i].p;
+  pr.className="";
+  sfx.bubbles();
+  var inp=document.getElementById("ans");
+  document.getElementById("sub").onclick=submit;
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit()});
+  inp.disabled=true;document.getElementById("sub").disabled=true;
+  var fb0=document.getElementById("fb"),rt0=Date.now();
+  fb0.textContent="Read the question. The clock starts in a moment.";
+  timer=setInterval(function(){
+    var r=3000-(Date.now()-rt0);
+    if(r>0){document.getElementById("sec").textContent="Ready "+Math.ceil(r/1000);return}
+    clearInterval(timer);
+    document.getElementById("sec").textContent="25s";
+    fb0.textContent="";
+    document.getElementById("prompt").className="";
+    inp.disabled=false;document.getElementById("sub").disabled=false;
+    S.t0=Date.now();
+    timer=setInterval(tick,100);
+    try{inp.focus()}catch(e){}
+  },100);
+}
+
+function tick(){
+  var left=TIME-(Date.now()-S.t0);
+  if(left<=0){lock(null,"Time\u2019s up.");return}
+  var sc=Math.ceil(left/1000);
+  if(sc<=5&&sc!==S.ls){S.ls=sc;sfx.tick()}
+  document.getElementById("fill").style.width=(left/TIME*100)+"%";
+  document.getElementById("sec").textContent=Math.ceil(left/1000)+"s";
+  document.getElementById("bar").className="bar"+(left<10000?" warn":"");
+}
+
+function submit(){
+  if(S.locked||S.pending)return;
+  var inp=document.getElementById("ans"),fb=document.getElementById("fb");
+  var v=inp.value.trim();
+  if(!v)return;
+  var m=find(S.i,v);
+  if(m){
+    if(m.keys.indexOf(norm(v))>-1){lock(m,null,v);return}
+    ask(m,v);return;
+  }
+  S.tries--;sfx.wrong();
+  if(S.tries<=0){lock(null,"Out of tries.");return}
+  fb.textContent="Not on the list. "+S.tries+(S.tries===1?" try":" tries")+" left.";
+  inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");
+  inp.select();
+}
+
+var DEPTH=[10,40,120,380,1000];
+var SEA=["#c3d2df","#7ee8a6","#7dbbff","#c9a6ff","#ffd36b"];
+var START=-0.6,GAP=80;
+function depthAt(p){
+  if(p<=0)return DEPTH[0]*Math.max(0,(p-START)/-START);
+  var f=Math.min(3,Math.floor(p));
+  return DEPTH[f]+(DEPTH[f+1]-DEPTH[f])*(p-f);
+}
+function ask(m,v){
+  var fb=document.getElementById("fb");
+  S.pending=true;
+  fb.innerHTML='Did you mean <b id="dym"></b>? <button id="yes" class="sm">Yes</button> <button id="no" class="ghost sm">No</button>';
+  document.getElementById("dym").textContent=m.d;
+  document.getElementById("yes").onclick=function(){S.pending=false;lock(m,null,v)};
+  document.getElementById("no").onclick=function(){
+    S.pending=false;fb.textContent="";
+    var i=document.getElementById("ans");i.focus();i.select();
+  };
+}
+
+function lock(m,why,typed){
+  clearInterval(timer);
+  S.locked=true;
+  document.getElementById("ans").disabled=true;
+  document.getElementById("sub").disabled=true;
+  document.getElementById("sec").textContent="";
+  var tr=m?m.t:-1,goal=tr<0?0:DEPTH[tr];
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dur=reduce?1:tr<0?700:800+(tr+.6)*500;
+  var box=document.createElement("div");
+  box.className="dive";
+  var bub="";
+  for(var b=0;b<10;b++)bub+='<span class="bub" style="left:'+(8+Math.random()*84)+'%;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s"></span>';
+  var mk="";
+  for(var q=0;q<5;q++)mk+='<div class="mk" id="mk'+q+'" style="color:'+SEA[q]+'"><span>'+TIERS[q].n+' '+DEPTH[q]+' m</span></div>';
+  box.innerHTML=bub+mk+'<div class="diver" id="dv"><span class="ans" id="al"></span>\uD83E\uDD3F</div><div class="depth"><b id="dm">0</b> m</div>';
+  var mks=[0,1,2,3,4].map(function(q){return box.querySelector("#mk"+q)}),hit=[];
+  if(m){var al=box.querySelector("#al");al.textContent=m.d;al.style.borderColor=SEA[tr]}
+  var fbEl=document.getElementById("fb");
+  fbEl.parentNode.insertBefore(box,fbEl);
+  if(tr>=0&&!reduce)sfx.dive(tr,dur);
+  var dm=document.getElementById("dm"),dv=document.getElementById("dv"),t0=Date.now();
+  var iv=setInterval(function(){
+    var p=Math.min(1,(Date.now()-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    var pos=START+(tr<0?0:(tr-START)*e);
+    dm.textContent=Math.round(depthAt(pos));
+    box.style.backgroundPositionY=((pos-START)/(4-START)*100)+"%";
+    for(var q=0;q<5;q++){
+      var el=mks[q];
+      el.style.transform="translateY("+((q-pos)*GAP)+"px)";
+      if(tr>=0&&pos>=q-0.001&&!hit[q]){hit[q]=1;el.className="mk hit";if(!reduce&&q<tr)sfx.ping(q)}
+    }
+    if(p>=1){
+      clearInterval(iv);
+      if(tr>=0)box.style.boxShadow="0 0 0 3px "+SEA[tr]+",0 0 22px "+SEA[tr];
+      finish(m,why,typed);
+    }
+  },30);
+}
+function finish(m,why,typed){
+  clearInterval(timer);
+  S.locked=true;
+  var fb=document.getElementById("fb"),inp=document.getElementById("ans");
+  inp.disabled=true;document.getElementById("sub").disabled=true;
+  document.getElementById("sec").textContent="";
+  if(m){
+    var t=TIERS[m.t];sfx.reveal(m.t);
+    S.res.push(m.t);S.score+=t.pts;
+    fb.innerHTML='<span class="badge" style="background:'+tc(m.t)+'">'+t.n+' +'+t.pts+'</span><span id="cnt"></span>';
+    var same=norm(typed)===norm(m.d);
+    document.getElementById("cnt").textContent=same?"":"Counted as "+m.d+".";
+  }else{
+    S.res.push(-1);sfx.miss();
+    fb.textContent=why+" No points this round.";
+  }
+  var last=S.i===Q.length-1;
+  var nx=document.getElementById("nx");
+  nx.innerHTML='<button id="next">'+(last?"See results":"Next question")+'</button>';
+  var b=document.getElementById("next");
+  b.onclick=function(){if(last)results();else{S.i++;question()}};
+  try{b.focus()}catch(e){}
+}
+
+function rank(s){return s<10?"Plankton":s<25?"Shallow diver":s<45?"Deep diver":"One in an OKion"}
+
+function results(){
+  var max=Q.length*16;
+  var chips=S.res.map(function(r,i){
+    var c=r>=0?tc(r):"var(--line)";
+    return '<div class="chip" style="border-left-color:'+c+'"><span>Question '+(i+1)+'</span><span>'+(r>=0?TIERS[r].n+" +"+TIERS[r].pts:"Miss")+'</span></div>';
+  }).join("");
+  var share="OKion "+S.score+" pts\n"+S.res.map(function(r){return r>=0?TIERS[r].sq:"\u2B1B"}).join("");
+  app.innerHTML='<p class="sub" style="margin-top:18px">Dive complete</p><div class="score">'+S.score+'<span style="font-size:1.4rem;color:var(--mute)"> / '+max+'</span></div><h2 style="margin-top:6px">'+rank(S.score)+'</h2><div class="chips">'+chips+'</div><pre id="sh"></pre><div class="btns"><button id="cp">Copy result</button><button class="ghost" id="again">Dive again</button></div>';
+  document.getElementById("sh").textContent=share;
+  document.getElementById("cp").onclick=function(){
+    var btn=this;
+    try{
+      navigator.clipboard.writeText(share).then(function(){btn.textContent="Copied"},function(){btn.textContent="Select the text above"});
+    }catch(e){btn.textContent="Select the text above"}
+  };
+  document.getElementById("again").onclick=intro;
+}
+intro();
+</script>
+</body>
+</html>
